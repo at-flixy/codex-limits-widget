@@ -1,0 +1,47 @@
+# .NET, editors and local builds
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.pdb
+*.exe
+*.dll
+*.zip
+*.nupkg
+*.cache
+*.tmp
+*.bak
+*.log
+
+# Local profiles, settings, credentials and diagnostic captures
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.pfx
+*.json
+*.jsonl
+*.sqlite*
+*.db
+BillingProfile/
+WebView2/
+*.WebView2/
+.codex/
+.claude/
+qa-visual/tmp-*/
+*.png
+*.webp
+*.jpg
+*.jpeg
+*.gif
+# Only synthetic WPF samples are published.
+!/docs/demo/panel.png
+!/docs/demo/claude.png
+!/docs/demo/api.png

@@ -1,0 +1,131 @@
+<UserControl x:Class="CodexLimitsWidget.TaskbarCombinedView"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:local="clr-namespace:CodexLimitsWidget"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="Root"
+  Width="236" Height="28" Focusable="False" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <UserControl.Resources>
+    <Style x:Key="Indicator" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#F7F9FB"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="ToolTipService.InitialShowDelay" Value="350"/>
+      <Setter Property="ToolTipService.Placement" Value="Top"/>
+      <Setter Property="ToolTipService.ShowDuration" Value="15000"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Grid Background="Transparent" Margin="1,0">
+            <Border Name="Tint" Background="{TemplateBinding Tag}" CornerRadius="9" Opacity="0.11"/>
+            <Border Name="Surface" BorderThickness="1" CornerRadius="9">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tint" Property="Opacity" Value="0.22"/></Trigger>
+            <Trigger Property="local:TaskbarCombinedView.IsActive" Value="True">
+              <Setter TargetName="Tint" Property="Opacity" Value="0.20"/>
+              <Setter TargetName="Surface" Property="BorderBrush" Value="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{Binding Foreground,RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Opacity" Value="0.35"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding UseLightTheme,ElementName=Root}" Value="True"><Setter Property="Foreground" Value="#141C2B"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Core" TargetType="Path" BasedOn="{StaticResource Mark}">
+      <Setter Property="Width" Value="11"/>
+      <Setter Property="Height" Value="11"/>
+      <Setter Property="Stroke" Value="{Binding Tag,RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="TextWrapping" Value="NoWrap"/>
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+      <Style.Triggers>
+        <Trigger Property="Text" Value="0%"><Setter Property="Foreground" Value="{DynamicResource ExhaustedBrush}"/></Trigger>
+        <Trigger Property="Text" Value="—"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="AmountBox" TargetType="Viewbox">
+      <Setter Property="Stretch" Value="Uniform"/><Setter Property="StretchDirection" Value="DownOnly"/>
+      <Setter Property="Margin" Value="4,0,0,0"/><Setter Property="MaxWidth" Value="38"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsCompact,ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Arc" TargetType="Path">
+      <Setter Property="StrokeThickness" Value="7"/><Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/><Setter Property="SnapsToDevicePixels" Value="False"/>
+    </Style>
+    <Style x:Key="Track" BasedOn="{StaticResource Arc}" TargetType="Path">
+      <Setter Property="Data"><Setter.Value><EllipseGeometry Center="36,36" RadiusX="29" RadiusY="29"/></Setter.Value></Setter>
+      <Setter Property="Stroke" Value="#556173"/>
+      <Style.Triggers><DataTrigger Binding="{Binding UseLightTheme,ElementName=Root}" Value="True"><Setter Property="Stroke" Value="#B0BCCF"/></DataTrigger></Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+  <Grid TextOptions.TextRenderingMode="Grayscale">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition x:Name="First" Width="72"/>
+      <ColumnDefinition x:Name="Second" Width="72"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <Button x:Name="CodexIndicator" Grid.Column="0" Style="{StaticResource Indicator}" Tag="{Binding CodexTint,ElementName=Root}"
+            Click="OnCodexOpenDetailsRequested" AutomationProperties.Name="{Binding MiniAccessibleName}" ToolTip="{Binding MiniToolTip}">
+      <StackPanel Orientation="Horizontal">
+        <Grid Width="22" Height="22">
+          <Viewbox><Canvas Width="72" Height="72">
+            <Path Style="{StaticResource Track}"/>
+            <Path Data="{Binding MiniArc}" Stroke="{Binding Tag,RelativeSource={RelativeSource AncestorType=Button}}" Style="{StaticResource Arc}"/>
+          </Canvas></Viewbox>
+          <Path Style="{StaticResource Core}" Data="{StaticResource CodexMark}"/>
+        </Grid>
+        <Viewbox Style="{StaticResource AmountBox}">
+          <TextBlock Style="{StaticResource Value}" Text="{Binding MiniPercentText}"/>
+        </Viewbox>
+      </StackPanel>
+    </Button>
+    <Button x:Name="ClaudeIndicator" Grid.Column="1" Style="{StaticResource Indicator}" Tag="{Binding ClaudeTint,ElementName=Root}"
+            Click="OnClaudeOpenDetailsRequested" AutomationProperties.Name="{Binding ClaudeAccessibleName}" ToolTip="{Binding ClaudeToolTip}">
+      <StackPanel Orientation="Horizontal">
+        <Grid Width="22" Height="22">
+          <Viewbox><Canvas Width="72" Height="72">
+            <Path Style="{StaticResource Track}"/>
+            <Path Data="{Binding ClaudeArc}" Stroke="{Binding Tag,RelativeSource={RelativeSource AncestorType=Button}}" Style="{StaticResource Arc}"/>
+          </Canvas></Viewbox>
+          <Path Style="{StaticResource Core}" Data="M11,1 V21 M1,11 H21 M4,4 L18,18 M4,18 L18,4"/>
+        </Grid>
+        <Viewbox Style="{StaticResource AmountBox}">
+          <TextBlock Style="{StaticResource Value}" Text="{Binding ClaudePercentText}"/>
+        </Viewbox>
+      </StackPanel>
+    </Button>
+    <Button x:Name="ApiIndicator" Grid.Column="2" Style="{StaticResource Indicator}"
+            Click="OnApiClick" AutomationProperties.Name="{Binding ApiToolTip}" ToolTip="{Binding ApiToolTip}">
+      <Button.Tag>
+        <MultiBinding Converter="{StaticResource BalanceColor}">
+          <Binding Path="ApiLevel"/><Binding Path="UseLightTheme" ElementName="Root"/>
+        </MultiBinding>
+      </Button.Tag>
+      <StackPanel Orientation="Horizontal">
+        <Grid Width="22" Height="22">
+          <Viewbox><Canvas Width="72" Height="72">
+            <Path Data="M36,7 A29,29 0 1 1 35.99,7 Z" Stroke="{Binding Tag,ElementName=ApiIndicator}" Style="{StaticResource Arc}"/>
+          </Canvas></Viewbox>
+          <Path Style="{StaticResource Core}" Data="{StaticResource CreditsMark}"/>
+          <Ellipse Width="7" Height="7" VerticalAlignment="Top" HorizontalAlignment="Right"
+                   Visibility="{Binding SnapshotMark}" Stroke="{DynamicResource WindowBrush}" StrokeThickness="1.5"
+                   Fill="{Binding Foreground,ElementName=ApiIndicator}"/>
+        </Grid>
+        <Viewbox Style="{StaticResource AmountBox}" MaxWidth="58">
+          <TextBlock x:Name="ApiLabel" Style="{StaticResource Value}" Text="{Binding ApiSmall}" Foreground="{Binding AmountBrush}"/>
+        </Viewbox>
+      </StackPanel>
+    </Button>
+  </Grid>
+</UserControl>
